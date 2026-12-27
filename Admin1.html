@@ -19,7 +19,8 @@ label{font-size:14px}
 </style></head>
 <body>
 <div class="header"><h1>QUICK-BOOST SOLUTIONS</h1><div>Admin - Full Dashboard</div></div>
-<div class="card"><b>📊 DAILY COLLECTION - TODAY</b><div class="row"><span>Supposed To Collect</span><b id="dSup" style="color:#0a6b4d">KSh 0</b></div><div class="row"><span>Collected (for Today dues)</span><b id="dCol" style="color:#0a6b4d">KSh 0</b></div><div class="row"><span>Pending</span><b id="dPen" style="color:#c0392b">KSh 0</b></div><div class="rate" id="dRate">Collection Rate: 0%</div><div style="font-size:12px;color:#555">Daily = Only due TODAY. Early / advance payments count only when their due date arrives.</div></div>
+<div class="card" style="border:2px solid #0a6b4d"><b>☁️ CLOUD SYNC</b><br><span id="cloudStatus">Cloud not connected</span><br><br><button class="green" onclick="cloudSetup()">Connect Cloud</button><br><br><button class="black" onclick="cloudPush()">⬆️ Upload To Cloud Now</button></div>
+ <div class="card"><b>📊 DAILY COLLECTION - TODAY</b><div class="row"><span>Supposed To Collect</span><b id="dSup" style="color:#0a6b4d">KSh 0</b></div><div class="row"><span>Collected (for Today dues)</span><b id="dCol" style="color:#0a6b4d">KSh 0</b></div><div class="row"><span>Pending</span><b id="dPen" style="color:#c0392b">KSh 0</b></div><div class="rate" id="dRate">Collection Rate: 0%</div><div style="font-size:12px;color:#555">Daily = Only due TODAY. Early / advance payments count only when their due date arrives.</div></div>
 <div class="card"><b>📅 MONTH TO DATE COLLECTION</b><div class="row"><span>Supposed To Collect</span><b id="mSup" style="color:#0a6b4d">KSh 0</b></div><div class="row"><span>Collected <span id="mColLabel">(for Dec dues)</span></span><b id="mCol" style="color:#0a6b4d">KSh 0</b></div><div class="row"><span>Pending</span><b id="mPen" style="color:#c0392b">KSh 0</b></div><div class="rate" id="mRate">Collection Rate: 0%</div><div style="font-size:12px;color:#555"><span id="mtdNote">MTD = Only due dates 1st Dec to Today.</span></div></div>
 <div class="card"><b>📊 REPORTS</b><br><br>
 <label>Report Date:</label><br>
@@ -330,5 +331,25 @@ async function qbPull(){if(qbSyncing)return;qbSyncing=true;try{let r=await fetch
 async function cloudUpload(){await qbPush();alert("Uploaded ✓ ")}
 async function cloudDownload(){await qbPull();alert("Checked ✓")}
 setTimeout(function(){ if(typeof render==='function') render(); },1000);
+let CLOUD_URL = localStorage.getItem('qb_cloud_url') || '';
+let cloudLast = 0, cloudPushing = false;
+function cloudStatus(t){ let e=document.getElementById('cloudStatus'); if(e) e.innerText=t; }
+async function cloudPush(){
+  if(!CLOUD_URL || cloudPushing) return;
+  cloudPushing = true;
+  let data = {clients, pays, pens, loanHist, updated: Date.now()};
+  try{ await fetch(CLOUD_URL + '/quickboost.json', {method:'PUT', body: JSON.stringify(data)}); cloudLast = data.updated; cloudStatus('☁️ Synced - ' + new Date().toLocaleTimeString()); }catch(e){ cloudStatus('⚠️ Cloud offline - saved on this phone'); }
+  cloudPushing = false;
+}
+async function cloudPull(){
+  if(!CLOUD_URL) return;
+  try{ let r = await fetch(CLOUD_URL + '/quickboost.json'); let d = await r.json(); if(d && d.updated && d.updated > cloudLast){ clients = d.clients||[]; pays = d.pays||[]; pens = d.pens||[]; loanHist = d.loanHist||[]; saveAll(); render(); cloudLast = d.updated; } }catch(e){}
+}
+function cloudSetup(){
+  let u = prompt('Paste Firebase URL:', CLOUD_URL); if(!u) return;
+  CLOUD_URL = u.trim().replace(/\/$/,''); localStorage.setItem('qb_cloud_url', CLOUD_URL); alert('Cloud connected!'); cloudPush();
+}
+let _oldSaveAll = saveAll; saveAll = function(){ _oldSaveAll(); cloudPush(); };
+setInterval(cloudPull, 5000); setTimeout(cloudPull, 2000);
 </script>
 </body></html>
