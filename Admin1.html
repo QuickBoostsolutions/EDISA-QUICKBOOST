@@ -352,4 +352,17 @@ function cloudSetup(){
 let _oldSaveAll = saveAll; saveAll = function(){ _oldSaveAll(); cloudPush(); };
 setInterval(cloudPull, 5000); setTimeout(cloudPull, 2000);
 </script>
+ <div id="pinLock" style="position:fixed;inset:0;background:#111827;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;padding:20px">
+<h2>🔒 EDISA ADMIN</h2>
+<p>Enter Admin PIN</p>
+<input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="****" style="font-size:28px;text-align:center;padding:12px;width:150px;border-radius:10px;border:none;margin:15px">
+<button onclick="checkPin()" style="padding:12px 40px;font-size:18px;background:#22c55e;color:white;border:none;border-radius:10px">Unlock</button>
+<p id="pinErr" style="color:#f87171"></p>
+<button onclick="changePin()" style="margin-top:20px;background:none;color:#93c5fd;border:none;text-decoration:underline">Change PIN</button>
+</div>
+<script>
+function getPin(){return localStorage.getItem('adminPin')||'1234'}
+function checkPin(){if(document.getElementById('pinInput').value===getPin()){document.getElementById('pinLock').style.display='none';}else{document.getElementById('pinErr').innerText='Wrong PIN! Try again';}}
+function changePin(){let cur=prompt('Enter Current PIN');if(cur!==getPin()){alert('Wrong Current PIN');return;}let n1=prompt('Enter New PIN (4 digits)');let n2=prompt('Confirm New PIN');if(n1!==n2||!n1||n1.length<4){alert('PINs do not match');return;}localStorage.setItem('adminPin',n1);alert('PIN Changed! New PIN: '+n1);}
+</script>
 </body></html>
