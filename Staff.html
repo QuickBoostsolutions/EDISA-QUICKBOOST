@@ -327,5 +327,30 @@ async function cloudUpload(){alert('Staff uploads are handled automatically when
 async function cloudDownload(){await qbPull();alert('Checked for the latest Admin data.');}
 setTimeout(function(){ if(typeof render==='function') render(); qbPull(); },1200);
 setInterval(function(){ if(!document.hidden) qbPull(); },30000);
+let FB_URL = 'https://quickboost-27d17-default-rtdb.firebaseio.com';
+let fbLast = 0;
+async function fbPush(){
+  try{
+    let data = {clients: JSON.parse(sGet('qb_clients','[]')), pays: JSON.parse(sGet('qb_pays','[]')), pens: JSON.parse(sGet('qb_pens','[]')), loanHist: JSON.parse(sGet('qb_loans','[]')), updated: Date.now()};
+    await fetch(FB_URL + '/quickboost.json', {method:'PUT', body: JSON.stringify(data)});
+    let e=document.getElementById('cloudStatus'); if(e) e.innerText='Synced ☁️ '+new Date().toLocaleTimeString();
+  }catch(e){}
+}
+async function fbPull(){
+  try{
+    let r = await fetch(FB_URL + '/quickboost.json'); let d = await r.json();
+    if(!d || !d.updated || d.updated <= fbLast) return;
+    fbLast = d.updated;
+    // Admin format -> Staff format
+    if(d.clients) sSet('qb_clients', JSON.stringify(d.clients));
+    if(d.pays) sSet('qb_pays', JSON.stringify(d.pays));
+    if(d.pens) sSet('qb_pens', JSON.stringify(d.pens));
+    if(d.loanHist) sSet('qb_loans', JSON.stringify(d.loanHist));
+    try{ clients=JSON.parse(sGet('qb_clients','[]')); pays=JSON.parse(sGet('qb_pays','[]')); pens=JSON.parse(sGet('qb_pens','[]')); loanHist=JSON.parse(sGet('qb_loans','[]')); render(); }catch(e){}
+    let e=document.getElementById('cloudStatus'); if(e) e.innerText='Updated from Admin ☁️ '+new Date().toLocaleTimeString();
+  }catch(e){}
+}
+let _oldSave = saveAll; saveAll = function(){ _oldSave(); fbPush(); };
+setInterval(fbPull, 5000); setTimeout(fbPull, 2000);
 </script>
 </body></html>
