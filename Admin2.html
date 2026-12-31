@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QUICK-BOOST SOLUTIONS</title>
+<style>
+body{font-family:Arial;margin:0;background:#f0f0f0;padding:10px}
+.header{background:#0a6b4d;color:#fff;text-align:center;padding:18px 10px;border-radius:10px}
+.header h1{margin:0;font-size:26px}
+.card{background:#fff;padding:14px;border-radius:10px;margin-top:10px}
+input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;font-size:15px}
+button{width:100%;padding:13px;border:0;border-radius:10px;font-weight:bold;font-size:16px;color:#fff}
+.green{background:#0a6b4d}.black{background:#222}.orange{background:#e67e22}.redbtn{background:#c0392b}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.box{background:#e8f3ee;padding:14px;border-radius:8px;text-align:center}.box b{font-size:18px;display:block}
+.payrow{display:flex;gap:6px;margin-top:8px}.payrow input{flex:1}.payrow button{width:auto;padding:10px 14px}
+.row{display:flex;justify-content:space-between;padding:4px 0}.rate{background:#0a6b4d;color:#fff;text-align:center;padding:12px;border-radius:8px;font-size:18px;margin-top:8px}
+.disbox{background:#e8f3ee;padding:14px;border-radius:10px;text-align:center;margin-top:8px}
+.disbox b{font-size:20px;display:block}
+label{font-size:14px}
+</style></head>
+<body>
+<div class="header"><h1>QUICK-BOOST SOLUTIONS</h1><div>Admin - Full Dashboard</div></div>
+<div class="card" style="border:2px solid #0a6b4d"><b>☁️ CLOUD SYNC</b><br><span id="cloudStatus">Cloud not connected</span><br><br><button class="green" onclick="cloudSetup()">Connect Cloud</button><br><br><button class="black" onclick="cloudPush()">⬆️ Upload To Cloud Now</button></div>
+ <div class="card"><b>📊 DAILY COLLECTION - TODAY</b><div class="row"><span>Supposed To Collect</span><b id="dSup" style="color:#0a6b4d">KSh 0</b></div><div class="row"><span>Collected (for Today dues)</span><b id="dCol" style="color:#0a6b4d">KSh 0</b></div><div class="row"><span>Pending</span><b id="dPen" style="color:#c0392b">KSh 0</b></div><div class="rate" id="dRate">Collection Rate: 0%</div><div style="font-size:12px;color:#555">Daily = Only due TODAY. Early / advance payments count only when their due date arrives.</div></div>
+<div class="card"><b>📅 MONTH TO DATE COLLECTION</b><div class="row"><span>Supposed To Collect</span><b id="mSup" style="color:#0a6b4d">KSh 0</b></div><div class="row"><span>Collected <span id="mColLabel">(for Dec dues)</span></span><b id="mCol" style="color:#0a6b4d">KSh 0</b></div><div class="row"><span>Pending</span><b id="mPen" style="color:#c0392b">KSh 0</b></div><div class="rate" id="mRate">Collection Rate: 0%</div><div style="font-size:12px;color:#555"><span id="mtdNote">MTD = Only due dates 1st Dec to Today.</span></div></div>
+<div class="card"><b>📊 REPORTS</b><br><br>
+<label>Report Date:</label><br>
+<input type="date" id="reportDate" style="width:100%;padding:10px;margin:5px 0;"><br><br>
+<div style="display:flex;gap:10px;">
+<div style="flex:1;background:#ffebee;padding:10px;border-radius:10px;text-align:center;"><b>🔴 ARREARS</b><br><small>Past dues not paid</small><br><br><button class="black" onclick="arrearsReport()">↓ Arrears Report</button></div>
+<div style="flex:1;background:#e8f5e9;padding:10px;border-radius:10px;text-align:center;"><b>🟢 DUES</b><br><small>Dues for that date</small><br><br><button class="green" onclick="duesReport()">↓ Dues Report</button></div>
+</div>
+</div>
+<div class="card"><b>💸 DAILY DISBURSEMENT - TODAY</b><div class="disbox">Total Disbursed Today<b id="disToday">KSh 0</b><span id="disTodayN">0 loans</span></div><b>💸 MONTH TO DATE DISBURSEMENT</b><div class="disbox">Total Disbursed This Month<b id="disMonth">KSh 0</b><span id="disMonthN">0 loans</span></div></div>
+<div class="card"><b>💰 DAILY INCOME - TODAY</b><div class="row"><span>Income Today</span><b id="incToday" style="color:#0a6b4d">KSh 0</b></div><div id="incTodayBreak" style="font-size:12px;color:#555"></div><b>💰 MONTH TO DATE INCOME</b><div class="row"><span>Income This Month</span><b id="incMonth" style="color:#0a6b4d">KSh 0</b></div><div id="incMonthBreak" style="font-size:12px;color:#555"></div><div style="font-size:12px;color:#555">Income = Processing fees actually received + penalties collected + 20/120 of every repayment.</div></div>
+<div class="card"><b>⚠️ Penalties Collected</b><select id="penClient"></select><input id="penAmt" type="number" placeholder="Penalty Amount (KSh)"><label>Penalty Date</label><input id="penDate" type="date"><button class="orange" onclick="savePenalty()">Save Penalty + Add To Income</button><div id="penList" style="font-size:13px;margin-top:8px"></div></div>
+<div class="card"><b>➕ Add New Client</b><input id="fName" placeholder="Full Name"><input id="fPhone" placeholder="Phone Number"><input id="fLoc" placeholder="Location / Village"><input id="fIdNo" placeholder="ID Number"><input id="fLoan" type="number" placeholder="Loan Amount (KSh)" oninput="calcFee()"><div class="row"><span>Processing Fee Paid? (16%)</span><select id="fFeePaid" style="width:120px"><option>No</option><option>Yes</option></select></div><label>Processing Fee Received Date (if paid)</label><input id="fFeeDate" type="date"><label>Processing Fee Amount (KSh) - Auto 16%</label><input id="fFeeAmt" placeholder="Auto 16%" type="number"><label>Loan Date / Disbursement Date</label><input id="fDate" type="date"><label>Borrower ID Picture (optional)</label><input id="fIdPic" type="file" accept="image/*"><label>Borrower Passport Picture (optional)</label><input id="fPassPic" type="file" accept="image/*"><input id="fGName" placeholder="Guarantor Name"><input id="fGPhone" placeholder="Guarantor Phone Number"><button class="green" onclick="addClient()">Save Client + Loan</button><p style="font-size:12px;color:#555">Terms: 16% Processing Fee + 20% Loan Interest. Total = Loan x 1.20. Daily = Total / 10. Due dates = Loan Date + 1 to 10 days.</p></div>
+<div class="card"><b>🔍 Search</b><input id="searchBox" placeholder="Search name / phone..." oninput="render()"></div>
+<div class="grid"><div class="box"><b id="tClients">0</b><span>Active Clients</span></div><div class="box"><b id="tBal">KSh 0</b><span>Total Balance</span></div><div class="box"><b id="tDisbursed">KSh 0</b><span>YTD Disbursement</span></div><div class="box"><b id="tCollected">KSh 0</b><span>YTD Collection</span></div></div>
+<div id="list"></div>
+<div class="card"><b>💾 BACKUP & RESTORE</b><div>Backup File: <b>QuickBoost Backup</b></div><br><input type="file" id="restoreFile" accept=".json" style="width:100%;padding:12px;background:#fff;border:2px dashed #999;border-radius:10px;margin-bottom:10px;"><button class="black" onclick="restoreBackup()">↑ Restore from File</button><br><br><button class="black" onclick="exportData()">↓ Download Backup File</button></div>
+<div style="text-align:center;color:#333;font-size:12px;padding:10px">QuickBoost - Edwin W Sifuna 0706030315</div>
+<script>
+function sGet(k,d){try{let v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
+function sSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+let clients=[];let pays=[];let pens=[];let loanHist=[];
+try{clients=JSON.parse(sGet('qb_clients','[]'));pays=JSON.parse(sGet('qb_pays','[]'));pens=JSON.parse(sGet('qb_pens','[]'));loanHist=JSON.parse(sGet('qb_loans','[]'))}catch(e){clients=[];pays=[];pens=[];loanHist=[]}
+function fmt(n){return 'KSh '+Math.round(n||0).toLocaleString()}
+function addDaysStr(dstr,n){let d=new Date(dstr);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function dueDates(c){return [1,2,3,4,5,6,7,8,9,10].map(n=>addDaysStr(c.date,n))}
+function loanKey(c){return String(c.id)+'_'+String(c.date||'')+'_'+String(c.loan||'');}
+function ensureLoanIds(){
+ clients.forEach(c=>{if(!c.currentLoanId)c.currentLoanId=loanKey(c);});
+ pays.forEach(p=>{
+   if(p.cid==null){p.cid=p.clientId!=null?p.clientId:(p.client!=null?p.client:null);}
+   if(p.cid==null&&p.name){let c=clients.find(x=>x.name==p.name);if(c)p.cid=c.id;}
+   if(!p.loanId){let c=clients.find(x=>String(x.id)==String(p.cid));if(c)p.loanId=c.currentLoanId;}
+ });
+}
+ensureLoanIds();
+function sumLoanPays(record,c){
+ if(Array.isArray(record.pays)&&record.pays.length)return record.pays.reduce((s,p)=>s+Number(p.amt||p.amount||0),0);
+ if(record.paid!=null&&Number(record.paid)>0)return Number(record.paid);
+ if(record.loanId)return pays.filter(p=>String(p.loanId)==String(record.loanId)).reduce((s,p)=>s+Number(p.amt||p.amount||0),0);
+ return 0;
+}
+function loanSchedules(c){
+ let old=(c.loanHistory||[]).map((x,i)=>({
+   loan:x.loan,total:Number(x.total||Number(x.loan||0)*1.20),
+   weekly:Number(x.weekly||Math.round(Number(x.total||Number(x.loan||0)*1.20)/10)),
+   date:x.date,loanId:x.loanId||String(c.id)+'_old_'+i+'_'+String(x.date||''),
+   pays:Array.isArray(x.pays)?x.pays:[],paid:x.paid
+ }));
+ old.push({loan:c.loan,total:Number(c.total||0),weekly:Number(c.weekly||c.daily||0),
+   date:c.date,loanId:c.currentLoanId,pays:pays.filter(p=>String(p.loanId)==String(c.currentLoanId)),paid:0});
+ return old.filter(x=>x.date&&x.total>0&&x.weekly>0);
+}
+function scheduleStats(record,today){
+ let due=[],running=0;
+ for(let i=1;i<=10;i++){
+   let amount=Math.min(Number(record.weekly||0),Math.max(0,Number(record.total||0)-running));
+   running+=amount;
+   if(amount>0)due.push({date:addDaysStr(record.date,i),amount});
+ }
+ let paid=sumLoanPays(record),pastDue=0,totalDue=0,grossDueToday=0;
+ due.forEach(x=>{if(x.date<today)pastDue+=x.amount;if(x.date<=today)totalDue+=x.amount;if(x.date===today)grossDueToday+=x.amount;});
+ let collectedForToday=grossDueToday>0?Math.max(0,Math.min(grossDueToday,paid-pastDue)):0;
+ return {paid,pastDue,totalDue,grossDueToday,collectedForToday,
+   arrears:Math.max(0,pastDue-paid),
+   dueToday:Math.max(0,totalDue-paid)};
+}
+function paidFor(id){
+ let c=clients.find(x=>String(x.id)==String(id));
+ if(!c)return pays.filter(p=>String(p.cid)==String(id)).reduce((s,p)=>s+Number(p.amt||p.amount||0),0);
+ return pays.filter(p=>String(p.cid)==String(id)&&String(p.loanId||c.currentLoanId)==String(c.currentLoanId)).reduce((s,p)=>s+Number(p.amt||p.amount||0),0);
+}
+function saveAll(){try{sSet('qb_updated',String(Date.now()));sSet('qb_clients',JSON.stringify(clients));sSet('qb_pays',JSON.stringify(pays));sSet('qb_pens',JSON.stringify(pens));sSet('qb_loans',JSON.stringify(loanHist));}catch(e){clients.forEach(c=>{c.idPic='';c.passPic=''});sSet('qb_clients',JSON.stringify(clients));sSet('qb_pays',JSON.stringify(pays));sSet('qb_pens',JSON.stringify(pens));sSet('qb_loans',JSON.stringify(loanHist));}}
+function calcFee(){let l=parseFloat(document.getElementById('fLoan').value||0);document.getElementById('fFeeAmt').value=Math.round(l*0.16)||''}
+function todayStr(){return new Date().toISOString().slice(0,10)}
+function feePaymentsFor(c){
+ let out=[];
+ (c.loanHistory||[]).forEach(old=>{
+   if(Array.isArray(old.feePayments)){old.feePayments.forEach(x=>out.push(x));}
+   else if(old.feePaid==='Yes'&&Number(old.fee||old.feeAmt||0)>0)out.push({amount:Number(old.fee||old.feeAmt),date:old.feePaidDate||old.date});
+ });
+ if(Array.isArray(c.feePayments)){c.feePayments.forEach(x=>out.push(x));}
+ else if(c.feePaid==='Yes'&&Number(c.fee||c.feeAmt||0)>0)out.push({amount:Number(c.fee||c.feeAmt),date:c.feePaidDate||c.date});
+ return out;
+}
+function collectFee(id){
+ let c=clients.find(x=>String(x.id)===String(id));if(!c)return;
+ let already=Array.isArray(c.feePayments)?c.feePayments.reduce((s,x)=>s+Number(x.amount||x.amt||0),0):(c.feePaid==='Yes'?Number(c.fee||c.feeAmt||0):0);
+ let due=Math.max(0,Number(c.fee||c.feeAmt||0)-already);
+ if(due<=0){alert('This loan processing fee is already fully paid.');return;}
+ let amount=prompt('Processing fee still unpaid: KSh '+due.toLocaleString()+'\nEnter amount received:',String(due));
+ if(amount===null)return;amount=Number(amount);if(!Number.isFinite(amount)||amount<=0||amount>due){alert('Enter a valid amount not exceeding KSh '+due.toLocaleString());return;}
+ let date=prompt('Date fee was actually received (YYYY-MM-DD):',todayStr());if(!date)return;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('Enter date as YYYY-MM-DD');return;}
+ if(!Array.isArray(c.feePayments))c.feePayments=[];
+ c.feePayments.push({amount,date});
+ let paid=c.feePayments.reduce((s,x)=>s+Number(x.amount||x.amt||0),0);
+ c.feePaid=paid>=Number(c.fee||c.feeAmt||0)?'Yes':'No';c.feePaidDate=date;
+ saveAll();render();alert('Processing fee receipt saved. Income recorded on '+date+'.');
+}
+function addClient(){try{
+let name=document.getElementById('fName').value.trim();
+let loan=parseFloat(document.getElementById('fLoan').value||0);
+if(!name||!loan) return alert('Enter Name and Loan');
+let phone=document.getElementById('fPhone').value;
+let loc=document.getElementById('fLoc').value;
+let idNo=document.getElementById('fIdNo').value;
+let date=document.getElementById('fDate').value||new Date().toISOString().slice(0,10);
+let feeAmt=parseFloat(document.getElementById('fFeeAmt').value||0)||Math.round(loan*0.16);
+let feePaid=document.getElementById('fFeePaid').value;
+ let feeDate=document.getElementById('fFeeDate').value||(feePaid==='Yes'?todayStr():'');
+let gName=document.getElementById('fGName').value;
+let gPhone=document.getElementById('fGPhone').value;
+let total=Math.round(loan*1.20),weekly=Math.round(total/10);
+let idF=document.getElementById('fIdPic').files[0], psF=document.getElementById('fPassPic').files[0];
+let read=(f,cb)=>{if(!f) return cb(''); let r=new FileReader(); r.onload=e=>{let img=new Image(); img.onload=()=>{let c=document.createElement('canvas'); let w=img.width,h=img.height,m=600; if(w>m||h>m){let s=Math.min(m/w,m/h); w*=s; h*=s;} c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h); cb(c.toDataURL('image/jpeg',0.6));}; img.onerror=()=>cb(''); img.src=e.target.result;}; r.onerror=()=>cb(''); r.readAsDataURL(f);};
+read(idF,idPic=>{read(psF,passPic=>{
+let newId=Date.now();clients.push({id:newId,currentLoanId:String(newId)+'_'+date+'_'+String(loan),name,phone,loc,idNo,loan,total,weekly,date,fee:feeAmt,feePaid,feeAmt,feePaidDate:feeDate,feePayments:feePaid==='Yes'?[{amount:feeAmt,date:feeDate}]:[],gName,gPhone,idPic,passPic,loanHistory:[]});
+loanHist.push({loan:loan,date:date,name:name});
+['fName','fPhone','fLoc','fIdNo','fLoan','fFeeAmt','fGName','fGPhone'].forEach(i=>document.getElementById(i).value='');
+try{saveAll();}catch(e){alert('Storage full! Saved in memory only. Delete an old client with pictures. Error: '+e.message);}
+render(); alert('Client Saved! Fee: Ksh '+feeAmt+'. Daily: Ksh '+Math.round(weekly));
+});});
+}catch(e){alert('Save error: '+e.message);}}
+function del(id){let c=clients.find(x=>x.id==id);if(!confirm('Delete '+(c?c.name:'this client')+'?'))return;clients=clients.filter(x=>x.id!=id);pays=pays.filter(p=>p.cid!=id);pens=pens.filter(p=>p.cid!=id);if(c){loanHist=loanHist.filter(h=>!(h.name==c.name&&h.date==c.date&&String(h.loan)==String(c.loan)))};saveAll();render()}
+function savePenalty(){let sel=document.getElementById('penClient').value;if(!sel) return alert('Select client');let a=parseFloat(document.getElementById('penAmt').value||0);if(!a) return alert('Enter penalty amount');let d=document.getElementById('penDate').value||new Date().toISOString().slice(0,10);let c=clients.find(x=>String(x.id)==String(sel));pens.push({cid:sel,name:c?c.name:'',amt:a,date:d});saveAll();document.getElementById('penAmt').value='';render();alert('Penalty Saved + Added to Income')}
+function csvDownload(name,rows){let csv=rows.map(r=>r.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\n');let b=new Blob([csv],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()}
+
+function getReportDate(){let v=document.getElementById('reportDate').value;if(!v) v=new Date().toISOString().slice(0,10);return v;}
+function arrearsReport(){let rd=getReportDate();let rows=[['Arrears Report',rd],['Name','Phone','Due Date','Due','Paid','Arrears','Days in Arrears','Total Balance']];let tot=0;clients.forEach(c=>{let dates=dueDates(c);let remainPaid=paidFor(c.id);dates.forEach(d=>{let due=c.weekly;let paidForThis=Math.min(Math.max(remainPaid,0),due);remainPaid-=paidForThis;if(d<rd){let arr=due-paidForThis;if(arr>0){let days=Math.floor((new Date(rd)-new Date(d))/86400000);rows.push([c.name,c.phone,d,due,paidForThis,arr,days,c.total-paidFor(c.id)]);tot+=arr;}}});});rows.push([]);rows.push(['TOTAL ARREARS','','','', '',tot,'','']);csvDownload('Arrears_'+rd+'.csv',rows);}
+function duesReport(){let rd=getReportDate();let rows=[['Dues Report',rd],['Name','Phone','Due Date','Due','Paid','Balance','Status']];clients.forEach(c=>{let dates=dueDates(c);let remainPaid=paidFor(c.id);dates.forEach(d=>{let due=c.weekly;let paidForThis=Math.min(Math.max(remainPaid,0),due);remainPaid-=paidForThis;if(d==rd){let bal=due-paidForThis;let st=bal<=0?'PAID':(paidForThis>0?'PARTIAL':'NOT PAID');rows.push([c.name,c.phone,d,due,paidForThis,bal,st]);}});});csvDownload('Dues_'+rd+'.csv',rows);}
+function dailyReport(){let t=new Date().toISOString().slice(0,10);let rows=[['Daily Collection Report',t],['Name','Phone','Daily','Paid Today','Balance','Income from Payment (20/120)']];clients.forEach(c=>{let pt=pays.filter(p=>p.cid==c.id&&p.date==t).reduce((s,p)=>s+parseFloat(p.amt||0),0);rows.push([c.name,c.phone,c.weekly,pt,c.total-paidFor(c.id),Math.round(pt*20/120)])});csvDownload('Daily_Collection_'+t+'.csv',rows)}
+function loanBook(){let rows=[['Name','Phone','Location','ID','Loan Date','Loan','Total (Loan+20%)','Daily (Total/10)','Paid','Balance','Fee (16%)','Fee Paid','Guarantor','Guarantor Phone','Due Dates']];clients.forEach(c=>rows.push([c.name,c.phone,c.loc,c.idNo,c.date,c.loan,c.total,c.weekly,paidFor(c.id),c.total-paidFor(c.id),c.fee||c.feeAmt||'',c.feePaid||'',c.gName||'',c.gPhone||'',dueDates(c).join(' | ')]));csvDownload('Loan_Book.csv',rows)}
+function allClients(){loanBook()}
+function restoreBackup(){
+  let f=document.getElementById('restoreFile').files[0];
+  if(!f){ alert('First tap Choose File and pick your backup file'); return; }
+  let r=new FileReader();
+  r.onload=function(e){
+    try{
+      let data=JSON.parse(e.target.result);
+      let arr = Array.isArray(data) ? data : (data.clients || data.qb_clients || null);
+      if(!arr || !Array.isArray(arr)){ alert('That file is not a QuickBoost backup'); return; }
+      sSet('qb_clients', JSON.stringify(arr));
+      if(data.pays) sSet('qb_pays', JSON.stringify(data.pays));
+      if(data.pens) sSet('qb_pens', JSON.stringify(data.pens));
+       if(data.loanHist||data.qb_loans) sSet('qb_loans', JSON.stringify(data.loanHist||data.qb_loans));
+      alert('Restored '+arr.length+' clients. Reloading...');
+      location.reload();
+    }catch(err){ alert('Could not read that file: '+err.message); }
+  };
+  r.readAsText(f);
+}
+function exportData(){let b=new Blob([JSON.stringify({clients,pens,pays,loanHist})],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='QuickBoost_Backup.json';a.click()}
+function getStatus(c){
+ let today=new Date().toISOString().slice(0,10);
+ let totals={arrears:0,dueToday:0,grossDueToday:0,collectedForToday:0,totalDue:0,pastDue:0};
+ loanSchedules(c).forEach(record=>{
+   let st=scheduleStats(record,today);
+   totals.arrears+=st.arrears;
+   totals.dueToday+=st.dueToday;
+   totals.grossDueToday+=st.grossDueToday;
+   totals.collectedForToday+=st.collectedForToday;
+   totals.totalDue+=st.totalDue;
+   totals.pastDue+=st.pastDue;
+ });
+ totals.isDueToday=totals.grossDueToday>0;
+ return totals;
+}
+function getMtdStatus(c,monthStart,today){
+ let expected=0,collected=0;
+ loanSchedules(c).forEach(record=>{
+   let paid=sumLoanPays(record),beforeMonth=0,monthDue=0;
+   let running=0;
+   for(let i=1;i<=10;i++){
+     let amount=Math.min(Number(record.weekly||0),Math.max(0,Number(record.total||0)-running));
+     running+=amount;
+     if(amount<=0)continue;
+     let d=addDaysStr(record.date,i);
+     if(d<monthStart)beforeMonth+=amount;
+     if(d>=monthStart&&d<=today)monthDue+=amount;
+   }
+   expected+=monthDue;
+   collected+=Math.max(0,Math.min(monthDue,paid-beforeMonth));
+ });
+ return {expected,collected};
+}
+function togglePics(id){
+  var d=document.getElementById('pics'+id);
+  if(d) d.style.display = d.style.display==='none'?'block':'none';
+}
+function toggleMenu(id){var m=document.getElementById('menu'+id);m.style.display=(m.style.display==='none'||!m.style.display)?'block':'none';}
+function getIncomeTotals(today,monthStart){
+ let feeToday=0,feeMonth=0,intToday=0,intMonth=0,penToday=0,penMonth=0;
+ clients.forEach(c=>feePaymentsFor(c).forEach(f=>{let a=Number(f.amount||f.amt||0),d=f.date||'';if(!Number.isFinite(a)||a<=0||!d)return;if(d===today)feeToday+=a;if(d>=monthStart&&d<=today)feeMonth+=a;}));
+ pays.forEach(p=>{let a=Number(p.amt!=null?p.amt:p.amount||0),d=p.date||'';if(!Number.isFinite(a)||a<=0)return;let interest=a*20/120;if(d===today)intToday+=interest;if(d>=monthStart&&d<=today)intMonth+=interest;});
+ pens.forEach(p=>{let a=Number(p.amt||p.amount||0),d=p.date||'';if(!Number.isFinite(a)||a<=0)return;if(d===today)penToday+=a;if(d>=monthStart&&d<=today)penMonth+=a;});
+ return {feeToday,feeMonth,intToday,intMonth,penToday,penMonth,today:feeToday+intToday+penToday,month:feeMonth+intMonth+penMonth};
+}
+function render(){
+let q=(document.getElementById('searchBox').value||'').toLowerCase();
+let today=new Date().toISOString().slice(0,10),now=new Date(),ym=today.slice(0,7),monthStart=ym+'-01';
+let dueTodayRem=0,balTotal=0,colTodayAlloc=0,mSup=0,mColAlloc=0,dSupGross=0,activeCnt=0,totDis=0,totCol=0;
+let disT=0,disTN=0,disM=0,disMN=0,incT=0,incM=0,incTfromPay=0,incTfromFee=0,incTfromPen=0;
+if(loanHist.length==0){clients.forEach(cc=>{loanHist.push({loan:cc.loan,date:cc.date,name:cc.name})});saveAll();}
+clients.forEach(cc=>{(cc.loanHistory||[]).forEach(old=>{if(!loanHist.some(h=>h.name==cc.name&&h.date==old.date&&String(h.loan)==String(old.loan))){loanHist.push({loan:old.loan,date:old.date,name:cc.name})}})});if(loanHist.length>0){saveAll();}
+clients.forEach(cc=>{if(!loanHist.some(h=>h.name==cc.name&&h.date==cc.date&&String(h.loan)==String(cc.loan))){loanHist.push({loan:cc.loan,date:cc.date,name:cc.name})}});
+clients.forEach(c=>{
+let p=paidFor(c.id),bal=c.total-p;balTotal+=bal;
+let st=getStatus(c);if(bal>0)activeCnt++;let y=String(new Date().getFullYear());loanSchedules(c).forEach(s=>{if((s.date||'').slice(0,4)===y){totDis+=parseFloat(s.loan||0);totCol+=(s.pays||[]).filter(p=>(p.date||'').slice(0,4)===y).reduce((a,p)=>a+Number(p.amt||p.amount||0),0);}});
+dSupGross+=st.grossDueToday;dueTodayRem+=st.dueToday;colTodayAlloc+=st.collectedForToday;
+let mtd=getMtdStatus(c,monthStart,today);
+mSup+=mtd.expected;
+mColAlloc+=mtd.collected;
+if(c.date==today){disT+=parseFloat(c.loan||0);disTN++}
+if(c.date.slice(0,7)==ym){disM+=parseFloat(c.loan||0);disMN++}
+
+});let ht=loanHist.filter(h=>h.date==today);if(ht.length>0){disT=ht.reduce((s,h)=>s+parseFloat(h.loan||0),0);disTN=ht.length;};
+
+let hm=loanHist.filter(h=>h.date&&h.date.slice(0,7)==ym);if(hm.length>0){disM=hm.reduce((s,h)=>s+parseFloat(h.loan||0),0);disMN=hm.length;}
+let income=getIncomeTotals(today,monthStart);incT=income.today;incM=income.month;incTfromFee=income.feeToday;incTfromPay=income.intToday;incTfromPen=income.penToday;
+document.getElementById('dSup').innerText=fmt(dSupGross);document.getElementById('dCol').innerText=fmt(colTodayAlloc);document.getElementById('dPen').innerText=fmt(Math.max(0,dSupGross-colTodayAlloc));document.getElementById('dRate').innerText='Collection Rate: '+(dSupGross?(colTodayAlloc/dSupGross*100).toFixed(1):0)+'%';
+document.getElementById('mSup').innerText=fmt(mSup);document.getElementById('mCol').innerText=fmt(mColAlloc);document.getElementById('mPen').innerText=fmt(Math.max(0,mSup-mColAlloc));let mName = new Date().toLocaleString('en', {month:'short'});
+document.getElementById('mColLabel').innerText = '(for '+mName+' dues)';
+document.getElementById('mtdNote').innerText = 'MTD = Only due dates 1st '+mName+' to Today. Advance payments count when due date arrives.';document.getElementById('mRate').innerText='Collection Rate: '+(mSup?(mColAlloc/mSup*100).toFixed(1):0)+'%';
+document.getElementById('disToday').innerText=fmt(disT);document.getElementById('disTodayN').innerText=disTN+' loans';document.getElementById('disMonth').innerText=fmt(disM);document.getElementById('disMonthN').innerText=disMN+' loans';
+document.getElementById('incToday').innerText=fmt(incT);document.getElementById('incMonth').innerText=fmt(incM);
+document.getElementById('incTodayBreak').innerText='Fees received: '+fmt(incTfromFee)+' + Interest from repayments: '+fmt(incTfromPay)+' + Penalties: '+fmt(incTfromPen);
+document.getElementById('incMonthBreak').innerText='Fees received: '+fmt(income.feeMonth)+' + Interest from repayments: '+fmt(income.intMonth)+' + Penalties: '+fmt(income.penMonth);
+document.getElementById('tClients').innerText=activeCnt;document.getElementById('tDisbursed').innerText=fmt(totDis);document.getElementById('tCollected').innerText=fmt(totCol);document.getElementById('tBal').innerText=fmt(balTotal);
+document.getElementById('penClient').innerHTML=clients.map(c=>'<option value="'+c.id+'">'+c.name+' - '+c.phone+'</option>').join('');
+document.getElementById('penList').innerHTML=pens.slice(-5).map(p=>{let cc=clients.find(x=>String(x.id)==String(p.cid));let nm=(cc?cc.name:(p.name||'Unknown'));return nm+' - '+fmt(p.amt)+' on '+p.date}).join('<br>'); 
+let h="";clients.slice().reverse().filter(c=>(c.name+' '+c.phone).toLowerCase().includes(q)).forEach(c=>{
+let p=paidFor(c.id),bal=c.total-p,st=getStatus(c);
+let dueLabel=st.grossDueToday>0?'<br><b style="color:#0a6b4d">Due Today: '+fmt(st.grossDueToday)+' | Collected: '+fmt(st.collectedForToday)+' | Pending: '+fmt(Math.max(0,st.grossDueToday-st.collectedForToday))+'</b>':'';
+let arrLabel=st.arrears>0?'<br><b style="color:#c0392b">In Arrears: '+fmt(st.arrears)+'</b>':'';
+h+='<div class="card"><b>'+c.name+'</b> - '+c.phone+'<br>'+(c.loc||"")+' | ID: '+(c.idNo||'-')+' | Date: '+(c.date||"")+' | Amount: Ksh '+Number(c.total||c.loan||0).toLocaleString()+' | Paid: Ksh '+p.toLocaleString()+' | Bal: Ksh '+bal.toLocaleString()+' | Guarantor: '+c.gName+' '+(c.gPhone||"")+':'+' | Times: '+(c.timesApplied||1)
++'<div id="pics'+c.id+'" style="display:none">'
++(c.idPic?'<br><b>ID Photo:</b><br><img src="'+c.idPic+'" style="width:120px;border-radius:8px">':'')
++(c.passPic?'<br><b>Passport:</b><br><img src="'+c.passPic+'" style="width:120px;border-radius:8px">':'')
++'</div><br><button onclick="toggleMenu('+c.id+')" style="background:#2a6df4;color:#fff;padding:8px 16px;border:none;border-radius:8px;font-weight:bold">Menu</button><div id="menu'+c.id+'" style="display:none;margin-top:8px;line-height:2"><span onclick="newLoan('+c.id+')" style="color:#0a8a3a;font-weight:bold;margin:0 6px">New Loan</span> <span onclick="collectFee('+c.id+')" style="color:#b36b00;font-weight:bold;margin:0 6px">Record Fee</span> <span onclick="openHist('+c.id+')" style="color:#7a00c2;font-weight:bold;margin:0 6px">History</span> <span onclick="del('+c.id+')" style="color:#d00;font-weight:bold;margin:0 6px">Delete</span> <span onclick="togglePics('+c.id+')" style="color:#e67e00;font-weight:bold;margin:0 6px">View Pics</span></div><div id="hist'+c.id+'" style="display:none"></div>'
++'</div>';
+
+});
+document.getElementById('list').innerHTML=h||'<div class="card">No clients yet</div>';
+}
+function newLoan(id){
+ try{
+   var c=clients.find(x=>String(x.id)==String(id));if(!c)return;
+   ensureLoanIds();
+   var myPays=pays.filter(p=>String(p.cid)==String(id)&&String(p.loanId||c.currentLoanId)==String(c.currentLoanId));
+   var paid=myPays.reduce((s,p)=>s+Number(p.amount||p.amt||0),0);
+   if(myPays.length===0)paid=Number(c.paid||0);
+   var total=Number(c.total||Number(c.loan||0)*1.20||0);
+   var bal=total-paid;
+   if(bal>0){alert(c.name+' still has Balance: KSh '+bal.toLocaleString()+'\nCollect it first before giving a new loan.');return;}
+   var amt=prompt('NEW LOAN for '+c.name+'\nEnter Amount (only amount, no need for name/ID):');
+   if(!amt)return;amt=parseFloat(amt);if(!amt||amt<=0)return alert('Enter valid amount');
+   var d=prompt('Enter Loan Date (YYYY-MM-DD):',new Date().toISOString().slice(0,10));
+   if(!d)d=new Date().toISOString().slice(0,10);
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return alert('Enter date in YYYY-MM-DD format');
+   var feeAmt=Math.round(amt*0.16);
+   if(!confirm('NEW LOAN Ksh '+amt.toLocaleString()+'\nProcessing fee is Ksh '+feeAmt+'. Pay Ksh '+feeAmt+'.\n\nHas '+c.name+' paid Ksh '+feeAmt+'?\nOK=YES, PAID -> Approve\nCancel=NO'))return;
+   if(!Array.isArray(c.loanHistory))c.loanHistory=[];
+   c.loanHistory.push({loan:c.loan,total:total,weekly:Number(c.weekly||c.daily||Math.round(total/10)),
+     date:c.date,fee:c.fee||c.feeAmt,feePaid:c.feePaid,feePaidDate:c.feePaidDate,feePayments:Array.isArray(c.feePayments)?c.feePayments.map(x=>Object.assign({},x)):undefined,paid:paid,pays:myPays.map(p=>Object.assign({},p)),loanId:c.currentLoanId});
+   c.timesApplied=(c.timesApplied||1)+1;
+   c.loan=amt;c.total=Math.round(amt*1.20);c.daily=Math.round(c.total/10);c.weekly=c.daily;
+   c.date=d;c.currentLoanId=String(c.id)+'_'+d+'_'+String(amt)+'_'+String(Date.now());
+   c.fee=feeAmt;c.feeAmt=feeAmt;c.feePaid='Yes';c.feePaidDate=todayStr();c.feePayments=[{amount:feeAmt,date:c.feePaidDate}];c.paid=0;
+   delete c.carryDue;delete c.carryDate;
+   loanHist.push({loan:amt,date:d,name:c.name});
+   saveAll();qbPush();
+   alert('New Loan Saved!\n'+c.name+' - Times Applied: '+c.timesApplied+'\nFirst instalment due: '+addDaysStr(d,1));
+   render();
+ }catch(e){alert('Error: '+e.message);}
+}
+function openHist(id){
+var h=document.getElementById('hist'+id);
+if(!h) return;
+if(h.style.display=='block'){h.style.display='none'; return;}
+h.style.display='block';
+try{
+var allC=JSON.parse(localStorage.getItem('qb_clients')||'[]');
+var c=allC.find(x=>x.id==id);
+if(!c){h.innerHTML='No client'; return;}
+var allP=[];
+try{allP=JSON.parse(localStorage.getItem('qb_pays')||localStorage.getItem('pays')||localStorage.getItem('qb_payments')||'[]');}catch(e){}
+var myPays=allP.filter(p=>String(p.cid)==String(id)&&String(p.loanId||c.currentLoanId)==String(c.currentLoanId));
+var paid=myPays.reduce((s,p)=>s+Number(p.amount||p.amt||0),0);
+if(myPays.length==0) paid=Number(c.paid||0);
+var histHtml='<b>'+c.name+'</b><br>Times Applied: '+(c.timesApplied||1)+'<br>Current Amount: '+Number(c.loan||c.amount||c.principal||0).toLocaleString()+'<br>Total Paid (current): '+paid.toLocaleString();
+if(c.loanHistory&&c.loanHistory.length){histHtml+='<br><br><b>--- OLD LOANS ---</b>';c.loanHistory.forEach(function(old,i){histHtml+='<br>'+(i+1)+'. Date: '+(old.date||'')+' | Loan: '+Number(old.loan||0).toLocaleString()+' | Total: '+Number(old.total||0).toLocaleString()+' | Paid: '+Number(old.paid||0).toLocaleString();});}
+h.innerHTML=histHtml;
+}catch(e){h.innerHTML='Error: '+e.message;}
+}
+</script>
+<script>
+const QB_PANTRY="QuickBoost2027";const QB_BASKET="main";let qbSyncing=false,qbPushTimer=null;
+function qbCollect(){return{qb_clients:sGet('qb_clients','[]'),qb_pens:sGet('qb_pens','[]'),qb_pays:sGet('qb_pays','[]'),qb_pin:sGet('qb_pin','3470'),qb_updated:sGet('qb_updated','0'),qb_loans:sGet('qb_loans','[]')}}
+function qbApply(d){if(!d)return;try{var rc=JSON.parse(d.qb_clients||'[]');var lc=JSON.parse(sGet('qb_clients','[]'));if(rc.length===0&&lc.length>0){qbPush();return;}}catch(e){}if(d.qb_clients)sSet('qb_clients',d.qb_clients);if(d.qb_pens)sSet('qb_pens',d.qb_pens);if(d.qb_pays)sSet('qb_pays',d.qb_pays);if(d.qb_updated)sSet('qb_updated',d.qb_updated);if(d.qb_loans)sSet('qb_loans',d.qb_loans);try{clients=JSON.parse(d.qb_clients||'[]');pens=JSON.parse(d.qb_pens||'[]');pays=JSON.parse(d.qb_pays||'[]');loanHist=JSON.parse(d.qb_loans||'[]');render()}catch(e){}}
+async function qbPush(){try{sSet('qb_updated',String(Date.now()));let data=qbCollect();let r=await fetch("https://getpantry.cloud/apiv1/pantry/"+QB_PANTRY+"/basket/"+QB_BASKET,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});if(r.ok){let el=document.getElementById('cloudStatus');if(el)el.innerText="Synced ✓ "+new Date().toLocaleTimeString()}}catch(e){}}
+async function qbPull(){if(qbSyncing)return;qbSyncing=true;try{let r=await fetch("https://getpantry.cloud/apiv1/pantry/"+QB_PANTRY+"/basket/"+QB_BASKET);if(r.ok){let remote=await r.json();let lt=parseInt(sGet('qb_updated','0')),rt=parseInt(remote.qb_updated||'0'); if(rt>lt){qbApply(remote);let el=document.getElementById('cloudStatus');if(el)el.innerText="Downloaded✓ "+new Date().toLocaleTimeString()}}}catch(e){}finally{qbSyncing=false}}
+
+// setInterval(qbPull,20000);
+//setTimeout(qbPull,3000);
+async function cloudUpload(){await qbPush();alert("Uploaded ✓ ")}
+async function cloudDownload(){await qbPull();alert("Checked ✓")}
+setTimeout(function(){ if(typeof render==='function') render(); },1000);
+let CLOUD_URL = localStorage.getItem('qb_cloud_url') || '';
+let cloudLast = 0, cloudPushing = false;
+function cloudStatus(t){ let e=document.getElementById('cloudStatus'); if(e) e.innerText=t; }
+async function cloudPush(){
+  if(!CLOUD_URL || cloudPushing) return;
+  cloudPushing = true;
+  let data = {clients, pays, pens, loanHist, updated: Date.now()};
+  try{ await fetch(CLOUD_URL + '/quickboost.json', {method:'PUT', body: JSON.stringify(data)}); cloudLast = data.updated; cloudStatus('☁️ Synced - ' + new Date().toLocaleTimeString()); }catch(e){ cloudStatus('⚠️ Cloud offline - saved on this phone'); }
+  cloudPushing = false;
+}
+async function cloudPull(){
+  if(!CLOUD_URL) return;
+  try{ let r = await fetch(CLOUD_URL + '/quickboost.json'); let d = await r.json(); if(d && d.updated && d.updated > cloudLast){ clients = d.clients||[]; pays = d.pays||[]; pens = d.pens||[]; loanHist = d.loanHist||[]; saveAll(); render(); cloudLast = d.updated; } }catch(e){}
+}
+function cloudSetup(){
+  let u = prompt('Paste Firebase URL:', CLOUD_URL); if(!u) return;
+  CLOUD_URL = u.trim().replace(/\/$/,''); localStorage.setItem('qb_cloud_url', CLOUD_URL); alert('Cloud connected!'); cloudPush();
+}
+let _oldSaveAll = saveAll; saveAll = function(){ _oldSaveAll(); cloudPush(); };
+setInterval(cloudPull, 5000); setTimeout(cloudPull, 2000);
+</script>
+ <div id="pinLock" style="position:fixed;inset:0;background:#111827;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;padding:20px">
+<h2>Quickboost Solutions</h2>
+<p>Enter PIN</p>
+<input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="****" style="font-size:28px;text-align:center;padding:12px;width:150px;border-radius:10px;border:none;margin:15px">
+<button onclick="checkPin()" style="padding:12px 40px;font-size:18px;background:#22c55e;color:white;border:none;border-radius:10px">Unlock</button>
+<p id="pinErr" style="color:#f87171"></p>
+<button onclick="changePin()" style="margin-top:20px;background:none;color:#93c5fd;border:none;text-decoration:underline">Change PIN</button>
+</div>
+<script>
+function getPin(){return localStorage.getItem('adminPin')||'1234'}
+function checkPin(){if(document.getElementById('pinInput').value===getPin()){document.getElementById('pinLock').style.display='none';}else{document.getElementById('pinErr').innerText='Wrong PIN! Try again';}}
+function changePin(){let cur=prompt('Enter Current PIN');if(cur!==getPin()){alert('Wrong Current PIN');return;}let n1=prompt('Enter New PIN (4 digits)');let n2=prompt('Confirm New PIN');if(n1!==n2||!n1||n1.length<4){alert('PINs do not match');return;}localStorage.setItem('adminPin',n1);alert('PIN Changed! New PIN: '+n1);}
+</script>
+</body></html>
