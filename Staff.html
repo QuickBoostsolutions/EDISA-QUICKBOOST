@@ -38,6 +38,7 @@ function sSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 let clients=[];let pays=[];let pens=[];let loanHist=[];
 try{clients=JSON.parse(sGet('qb_clients','[]'));pays=JSON.parse(sGet('qb_pays','[]'));pens=JSON.parse(sGet('qb_pens','[]'));loanHist=JSON.parse(sGet('qb_loans','[]'))}catch(e){clients=[];pays=[];pens=[];loanHist=[]}
 function fmt(n){return 'KSh '+Math.round(n||0).toLocaleString()}
+ function localToday(){let d=new Date();let y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+dd;}
 function addDaysStr(dstr,n){let d=new Date(dstr);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
 function dueDates(c){return [1,2,3,4,5,6,7,8,9,10].map(n=>addDaysStr(c.date,n))}
 function loanKey(c){return String(c.id)+'_'+String(c.date||'')+'_'+String(c.loan||'');}
@@ -216,7 +217,7 @@ function getIncomeTotals(today,monthStart){
 }
 function render(){
 let q=(document.getElementById('searchBox').value||'').toLowerCase();
-let today=new Date().toISOString().slice(0,10),now=new Date(),ym=today.slice(0,7),monthStart=ym+'-01';
+let today=new Date().toISOString().slice(0,10),now=new Date(),ym=localToday().slice(0,7),monthStart=ym+'-01';
 let dueTodayRem=0,balTotal=0,colTodayAlloc=0,mSup=0,mColAlloc=0,dSupGross=0,activeCnt=0,totDis=0,totCol=0;
 let disT=0,disTN=0,disM=0,disMN=0,incT=0,incM=0,incTfromPay=0,incTfromFee=0,incTfromPen=0;
 if(loanHist.length==0){clients.forEach(cc=>{loanHist.push({loan:cc.loan,date:cc.date,name:cc.name})});saveAll();}
