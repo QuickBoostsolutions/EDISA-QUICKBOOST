@@ -45,6 +45,7 @@ function sSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 let clients=[];let pays=[];let pens=[];let loanHist=[];
 try{clients=JSON.parse(sGet('qb_clients','[]'));pays=JSON.parse(sGet('qb_pays','[]'));pens=JSON.parse(sGet('qb_pens','[]'));loanHist=JSON.parse(sGet('qb_loans','[]'))}catch(e){clients=[];pays=[];pens=[];loanHist=[]}
 function fmt(n){return 'KSh '+Math.round(n||0).toLocaleString()}
+ function localToday(){let d=new Date();let y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+dd;}
 function addDaysStr(dstr,n){let d=new Date(dstr);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
 function dueDates(c){return [1,2,3,4,5,6,7,8,9,10].map(n=>addDaysStr(c.date,n))}
 function loanKey(c){return String(c.id)+'_'+String(c.date||'')+'_'+String(c.loan||'');}
@@ -252,7 +253,7 @@ document.getElementById('incTodayBreak').innerText='Fees received: '+fmt(incTfro
 document.getElementById('incMonthBreak').innerText='Fees received: '+fmt(income.feeMonth)+' + Interest from repayments: '+fmt(income.intMonth)+' + Penalties: '+fmt(income.penMonth);
 document.getElementById('tClients').innerText=activeCnt;document.getElementById('tDisbursed').innerText=fmt(totDis);document.getElementById('tCollected').innerText=fmt(totCol);document.getElementById('tBal').innerText=fmt(balTotal);
 document.getElementById('penClient').innerHTML=clients.map(c=>'<option value="'+c.id+'">'+c.name+' - '+c.phone+'</option>').join('');
-document.getElementById('penList').innerHTML=pens.slice(-5).map(p=>{let cc=clients.find(x=>String(x.id)==String(p.cid));let nm=(cc?cc.name:(p.name||'Unknown'));return nm+' - '+fmt(p.amt)+' on '+p.date}).join('<br>'); 
+document.getElementById('penList').innerHTML=pens.filter(p=>p.date===localToday()).slice(-5).map(p=>{let cc=clients.find(x=>String(x.id)==String(p.cid));let nm=(cc?cc.name:(p.name||'Unknown'));return nm+' - '+fmt(p.amt)+' on '+p.date}).join('<br>'); 
 let h="";clients.slice().reverse().filter(c=>(c.name+' '+c.phone).toLowerCase().includes(q)).forEach(c=>{
 let p=paidFor(c.id),bal=c.total-p,st=getStatus(c);
 let dueLabel=st.grossDueToday>0?'<br><b style="color:#0a6b4d">Due Today: '+fmt(st.grossDueToday)+' | Collected: '+fmt(st.collectedForToday)+' | Pending: '+fmt(Math.max(0,st.grossDueToday-st.collectedForToday))+'</b>':'';
